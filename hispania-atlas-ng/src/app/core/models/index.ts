@@ -68,12 +68,17 @@ export interface Lugar {
 
 export type TipoHito = 'Historia' | 'Arte' | 'Infraestructura';
 
+export type EpocaHito = 'Época Virreinal' | 'Siglo XIX' | 'Siglo XX' | 'Siglo XXI';
+
 export interface Hito {
   year: number;
   title: string;
   country: string;
   type: TipoHito;
+  epoca: EpocaHito;
   desc: string;
+  detalle: string;
+  impacto: string;
 }
 
 /**
