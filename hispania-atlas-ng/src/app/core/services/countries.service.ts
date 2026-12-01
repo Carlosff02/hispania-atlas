@@ -62,7 +62,13 @@ export function mapPaisDTOToPais(dto: PaisDto): Pais {
     trade: latestSeries?.trade ?? 0,
     desc: dto.descText,
     color: COLORS[dto.code] ?? '#000000',
-    series: dto.seriesHistoricas.map((s) => ({ year: s.year, gdp: s.gdp })),
+    series: dto.seriesHistoricas.map((s) => ({
+      year: s.year,
+      gdp: s.gdp ?? 0,
+      gdpPc: s.gdpPc ?? 0,
+      pop: s.pop ?? 0,
+      hdi: s.hdi ?? 0,
+    })),
   };
 }
 

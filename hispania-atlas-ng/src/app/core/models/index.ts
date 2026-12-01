@@ -16,6 +16,9 @@ export type Region =
 export interface SeriePunto {
   year: number;
   gdp: number;
+  gdpPc: number;
+  pop: number;
+  hdi: number;
 }
 
 export interface Pais {

@@ -30,13 +30,6 @@ const SELECCION_INICIAL = ['MX', 'AR', 'CO', 'PE', 'CL'];
  * igual que en la versión React: son controles de esta pantalla y no-interesta
  * a ninguna otra vista. El `computed` reemplaza al `useMemo` que memorizaba
  * `lineData` y `paisesActivos`.
- *
- * LIMITACIÓN CONOCIDA (heredada del proyecto React): la serie histórica solo
- * trae `year` y `gdp` (`SeriePunto` en core/models). Cambiar el indicador a
- * "Población" o "IDH" actualiza las tarjetas numéricas de cada país, pero la
- * línea del gráfico sigue siendo el PBI, porque es el único valor con serie
- * histórica en el modelo. Para hacerlo falta que el backend exponga la serie
- * de cada métrica.
  */
 @Component({
   selector: 'app-datos',
@@ -59,16 +52,23 @@ export class Datos {
 
   protected readonly lineData = computed<ChartData<'line'>>(() => {
     const activos = this.paisesActivos();
-    const years = activos[0]?.series.map((s) => s.year) ?? [];
+    const ind = this.indicador();
+    const years = Array.from(
+      new Set(activos.flatMap((c) => c.series.map((s) => s.year))),
+    ).sort((a, b) => a - b);
+
     return {
       labels: years,
-      datasets: activos.map((c) => ({
-        label: c.name,
-        data: c.series.map((s) => s.gdp),
-        borderColor: c.color,
-        backgroundColor: c.color,
-        tension: 0.3,
-      })),
+      datasets: activos.map((c) => {
+        const porAnio = new Map(c.series.map((s) => [s.year, s[ind]]));
+        return {
+          label: c.name,
+          data: years.map((y) => porAnio.get(y) ?? null),
+          borderColor: c.color,
+          backgroundColor: c.color,
+          tension: 0.3,
+        };
+      }),
     };
   });
 

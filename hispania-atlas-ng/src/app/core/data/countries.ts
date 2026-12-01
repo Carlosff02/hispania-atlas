@@ -35,11 +35,23 @@ interface PaisRaw {
 
 const years: number[] = Array.from({ length: 27 }, (_, i) => 2000 + i);
 
-function buildSeries(gdp26: number, g: number, seed: number) {
-  const out: { year: number; gdp: number }[] = [];
-  let v = gdp26;
+function buildSeries(c: PaisRaw, seed: number) {
+  const g = Math.max(1.5, c.growth + 1.6);
+  const out: { year: number; gdp: number; gdpPc: number; pop: number; hdi: number }[] = [];
+  let v = c.gdp;
   for (let i = years.length - 1; i >= 0; i--) {
-    out[i] = { year: years[i], gdp: Math.round(v * 10) / 10 };
+    const dy = years.length - 1 - i;
+    const ratio = v / c.gdp;
+    const pop = Math.round((c.pop / Math.pow(1.008, dy)) * 10) / 10;
+    const gdpPc = Math.round(c.gdpPc * ratio * (c.pop / pop));
+    const hdi = Math.round(Math.max(0.5, c.hdi - dy * 0.002) * 1000) / 1000;
+    out[i] = {
+      year: years[i],
+      gdp: Math.round(v * 10) / 10,
+      gdpPc,
+      pop,
+      hdi,
+    };
     v = v / (1 + g / 100 + Math.sin((i + seed) * 1.7) * 0.02);
   }
   return out;
@@ -106,7 +118,7 @@ const RAW: PaisRaw[] = [
 export const countries: Pais[] = RAW.map((c, i) => ({
   ...c,
   color: COLORS[c.code] ?? '#000000',
-  series: buildSeries(c.gdp, Math.max(1.5, c.growth + 1.6), i + 1),
+  series: buildSeries(c, i + 1),
 }));
 
 /** Índice O(1) por código de país. Sustituye al `.find()` en listas largas. */
